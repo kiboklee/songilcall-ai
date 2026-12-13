@@ -107,7 +107,7 @@
     /* 점수가 크게 낮은 항목은 뺀다 (엉뚱한 결과 방지) */
     if (hits.length > 1) {
       var top = hits[0].s;
-      hits = hits.filter(function (x, i) { return i < 2 || x.s >= top * 0.6; });
+      hits = hits.filter(function (x, i) { return i === 0 || x.s >= top * 0.6; });
     }
     return hits.slice(0, 6).map(function (x) { return x.it; });
   }
