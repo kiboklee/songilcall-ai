@@ -1,5 +1,5 @@
 /* 손길콜 AI — 오프라인에서도 열리게 하는 캐시 (서버 없이 기기에서만 동작) */
-const VERSION = 'songilcall-v1.0.1';
+const VERSION = 'songilcall-v1.1.0';
 const ASSETS = [
   './',
   './index.html',
@@ -10,14 +10,16 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './screenshots/home.png',
+  './screenshots/call.png',
+  './screenshots/note.png',
   './screenshots/scam.png',
-  './assets/style.css?v=20261213a',
-  './assets/data.js?v=20261213a',
-  './assets/app.js?v=20261213a',
-  './assets/scam/rules.js?v=20261213a',
-  './assets/scam/engine.js?v=20261213a',
-  './assets/scam/content.js?v=20261213a',
-  './assets/scam/tests.js?v=20261213a'
+  './assets/style.css?v=20261213b',
+  './assets/data.js?v=20261213b',
+  './assets/app.js?v=20261213b',
+  './assets/scam/rules.js?v=20261213b',
+  './assets/scam/engine.js?v=20261213b',
+  './assets/scam/content.js?v=20261213b',
+  './assets/scam/tests.js?v=20261213b'
 ];
 
 self.addEventListener('install', (event) => {

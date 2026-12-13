@@ -27,7 +27,7 @@
     { name: '정상: 약속 잡기', text: '내일 3시에 회의실에서 봐요. 자료 준비할게요.', expect: { level: 'info', maxScore: 0 } },
     { name: '정상: 택배 도착 안내(링크 없음)', text: '택배가 오늘 도착 예정입니다. 문 앞에 놓아주세요.', expect: { level: 'info', maxScore: 10 } },
     { name: '정상: 인증번호 안내 문자', text: '[카카오뱅크] 인증번호 [482913]를 입력해 주세요. 타인에게 알려주지 마세요.', expect: { level: 'info', not: ['B5'] } },
-    { name: '정상: 기관 안내 + 공식 링크', text: '금융감독원 안내: 보이스피싱 예방 자료입니다. https://www.fss.or.kr', expect: { level: 'info', not: ['B10'] } },
+    { name: '정상: 기관 안내 + 공식 링크', text: '금융감독원 안내: 보이스피싱 주의 자료입니다. https://www.fss.or.kr', expect: { level: 'info', not: ['B10'] } },
     { name: '정상: 견적서 전달', text: '안녕하세요, 요청하신 견적서 보내드립니다. 확인 부탁드려요.', expect: { level: 'info', maxScore: 0 } },
     { name: '정상: 가족 안부 문자', text: '엄마, 저녁에 친구 집 갔다 올게.', expect: { level: 'info', maxScore: 0 } },
     { name: '정상: 공식 신고 주소', text: '경찰청 사이버범죄 신고시스템 https://ecrm.police.go.kr 에서 신고하세요.', expect: { level: 'info' } },

@@ -2,7 +2,7 @@
   "id": "/songilcall-ai/",
   "name": "손길콜 AI — 말로 찾는 생활 안내",
   "short_name": "손길콜 AI",
-  "description": "말로 물으면 생활 정보와 유용한 번호를 큰 글씨로 알려 드리고, 수상한 문자·링크는 규칙으로만 감별합니다. 가입 없음, 광고 없음, 서버 전송 없음.",
+  "description": "말로 물으면 생활 정보와 유용한 번호를 큰 글씨로 알려 드리고, 가족 전화·오늘 수첩·큰 글씨 퀴즈를 함께 씁니다. 수상한 문자·링크는 규칙으로만 감별합니다. 가입 없음, 광고 없음, 서버 전송 없음.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./?src=pwa",
@@ -48,6 +48,20 @@
       "type": "image/png",
       "form_factor": "narrow",
       "label": "말로 찾기 첫 화면"
+    },
+    {
+      "src": "./screenshots/call.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "가족·긴급 전화 버튼"
+    },
+    {
+      "src": "./screenshots/note.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "오늘 내 수첩"
     },
     {
       "src": "./screenshots/scam.png",
