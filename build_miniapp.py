@@ -106,6 +106,9 @@ def build():
     must(tail in out, "안내 구역의 끝을 찾지 못했습니다(약관 고지를 넣을 곳).")
     out = out.replace(tail, LEGAL + "\n  </section>\n\n</main>", 1)
 
+    # 미니앱은 파일을 통째로 바꾸므로 ?v= 를 붙이지 않습니다(주소 해석 위험을 없앱니다).
+    out = re.sub(r'(\./assets/[^"\']+?)\?v=[0-9a-z]+', r'\1', out)
+
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(out, encoding="utf-8")
 
