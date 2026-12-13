@@ -425,7 +425,9 @@
     var hits = (res.rules || []).map(function (r) {
       var ev = (r.matches || []).map(function (m) {
         var t = (m && typeof m === 'object') ? (m.text || '') : m;
-        return t ? '<code>' + esc(t) + '</code>' : '';
+        t = String(t || '').trim();
+        if (!t || /^https?:\/\/$/i.test(t) || /^www\.$/i.test(t)) return '';
+        return '<code>' + esc(t) + '</code>';
       }).join('');
       return '<div class="hit"><h4>' + esc(r.title) + '</h4>' +
         (r.why ? '<p class="why">' + esc(r.why) + '</p>' : '') +

@@ -232,7 +232,7 @@ main { max-width: 44rem; margin: 0 auto; padding: 0 1rem 1.4rem; }
 /* ── 생활정보 탭 ───────────────────────────────────────────────────── */
 .section-title { display: flex; align-items: baseline; gap: .5rem; margin: 1.1rem 0 .2rem; }
 .section-title h2 { margin: 0; font-size: 1.15rem; }
-.cat-row { display: flex; gap: .4rem; overflow-x: auto; padding: .2rem 0 .5rem; -webkit-overflow-scrolling: touch; }
+.cat-row { display: flex; flex-wrap: wrap; gap: .4rem; padding: .2rem 0 .6rem; }
 .cat-btn {
   flex: 0 0 auto; font: inherit; font-size: .84rem; cursor: pointer;
   background: #fff; color: var(--ink); border: 1px solid var(--line);
@@ -330,3 +330,6 @@ textarea:focus { outline: 3px solid rgba(14, 92, 63, .2); border-color: var(--br
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* 화면 안에서 찾은 결과로 이동할 때 머리말에 가리지 않게 */
+#searchResult, #scamResult { scroll-margin-top: 6.2rem; }
