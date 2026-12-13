@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="손길콜 AI">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#178662"/>
+      <stop offset="1" stop-color="#073927"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="115" fill="url(#g)"/>
+  <circle cx="256" cy="238" r="159" fill="#ffffff"/>
+  <path d="M196 366 H264 L224 420 Z" fill="#ffffff"/>
+  <text x="256" y="330" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif"
+        font-weight="900" font-size="172" fill="#0E5C3F">손</text>
+  <circle cx="420" cy="106" r="30" fill="#E26A1F"/>
+  <circle cx="420" cy="106" r="18" fill="#F8BC86"/>
+</svg>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko" data-fs="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>손길콜 AI — 말로 찾는 생활 안내 · 사기 감별</title>
+<meta name="description" content="어르신도 쉽게 쓰는 생활 안내 앱. 말로 물으면 유용한 번호와 방법을 큰 글씨로 알려 드리고, 수상한 문자·링크는 규칙으로만 감별합니다. 가입 없음, 광고 없음, 서버 전송 없음.">
+<meta name="author" content="이기복">
+<meta name="theme-color" content="#0E5C3F">
+<link rel="canonical" href="https://kiboklee.github.io/songilcall-ai/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="손길콜 AI">
+<meta property="og:title" content="손길콜 AI — 말로 찾는 생활 안내 · 사기 감별">
+<meta property="og:description" content="말로 물으면 생활 정보와 유용한 번호를 큰 글씨로. 수상한 문자·링크는 100% 규칙으로 감별합니다.">
+<meta property="og:url" content="https://kiboklee.github.io/songilcall-ai/">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./assets/style.css?v=20261213a">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 바로 가기</a>
+
+<header class="site-head">
+  <div class="head-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7.5 11.5V6.8a1.4 1.4 0 0 1 2.8 0v4.1"/>
+          <path d="M10.3 10.6V5.4a1.4 1.4 0 0 1 2.8 0v5.2"/>
+          <path d="M13.1 10.9V6.6a1.4 1.4 0 0 1 2.8 0v6"/>
+          <path d="M15.9 12.2V9.4a1.4 1.4 0 0 1 2.8 0v5.9c0 3.2-2.3 5.4-5.4 5.4h-1.1c-2 0-3.2-.8-4.2-2.2l-2.3-3.3a1.5 1.5 0 0 1 2.3-1.9l1.5 1.5"/>
+        </svg>
+      </span>
+      <div>
+        <h1>손길콜 AI</h1>
+        <p class="brand-sub">말로 물으면, 손길이 닿는 생활 안내</p>
+      </div>
+    </div>
+    <div class="head-tools">
+      <span class="fs-label" aria-hidden="true">글씨</span>
+      <div class="fs-group" role="group" aria-label="글씨 크기">
+        <button class="fs-btn" type="button" data-fs="1" aria-pressed="true" aria-label="보통 글씨">가</button>
+        <button class="fs-btn" type="button" data-fs="2" aria-pressed="false" aria-label="큰 글씨"><span style="font-size:1.1em">가</span></button>
+        <button class="fs-btn" type="button" data-fs="3" aria-pressed="false" aria-label="아주 큰 글씨"><span style="font-size:1.25em">가</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ═════════════ 1. 말로 찾기 ═════════════ -->
+  <section class="panel" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
+    <div class="hero">
+      <h2>무엇을 도와드릴까요?</h2>
+      <p>전화번호·서류·공과금·교통·택배를 <b>말로</b> 물어보세요.</p>
+
+      <div class="mic-wrap">
+        <button class="mic-btn" id="mic" type="button" aria-pressed="false" aria-label="말로 찾기 시작">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 3a3.2 3.2 0 0 0-3.2 3.2v5.1a3.2 3.2 0 0 0 6.4 0V6.2A3.2 3.2 0 0 0 12 3z"/>
+            <path d="M6.2 10.9a.9.9 0 0 1 1.8 0 4 4 0 0 0 8 0 .9.9 0 0 1 1.8 0 5.8 5.8 0 0 1-4.9 5.7v2.6a.9.9 0 0 1-1.8 0v-2.6a5.8 5.8 0 0 1-4.9-5.7z"/>
+          </svg>
+          <span class="mic-text">말로 찾기</span>
+        </button>
+      </div>
+      <p class="mic-hint" id="micHint" role="status">동그란 버튼을 누르고 말하면 찾아 드려요.</p>
+
+      <div class="search-row">
+        <input id="q" type="search" inputmode="search" autocomplete="off"
+               aria-label="찾고 싶은 것" placeholder="예) 전기요금, 택배 조회">
+        <button class="btn btn-primary" id="go" type="button">찾기</button>
+      </div>
+
+      <div class="chips">
+        <button class="chip" type="button" data-q="전기요금">전기요금</button>
+        <button class="chip" type="button" data-q="가스요금">가스요금</button>
+        <button class="chip" type="button" data-q="택배 조회">택배 조회</button>
+        <button class="chip" type="button" data-q="주민등록등본">주민등록등본</button>
+        <button class="chip" type="button" data-q="버스 시간">버스 시간</button>
+        <button class="chip" type="button" data-q="보이스피싱">보이스피싱</button>
+      </div>
+    </div>
+
+    <div id="searchResult">
+      <div id="resultHead"></div>
+      <div class="result-list" id="resultList" aria-live="polite"></div>
+    </div>
+
+    <div class="card" id="safetyCard">
+      <h2>오늘의 안전 수칙 3가지</h2>
+      <ol class="steps">
+        <li><b>돈을 보내라</b>고 하면 전화를 끊고 <a href="tel:112">112</a>·<a href="tel:1332">1332</a>에 확인합니다.</li>
+        <li><b>모르는 링크</b>는 누르지 말고, 이 앱의 <b>사기 감별</b>에서 먼저 확인합니다.</li>
+        <li>가족이라며 <b>다른 번호</b>로 연락하면, 원래 번호로 다시 걸어 확인합니다.</li>
+      </ol>
+      <div class="badge-row">
+        <span class="badge">가입 없음</span>
+        <span class="badge">광고 없음</span>
+        <span class="badge">입력한 글 서버 전송 없음</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 2. 생활정보 ═════════════ -->
+  <section class="panel" id="panel-info" role="tabpanel" aria-labelledby="tab-info" hidden>
+    <div class="section-title">
+      <h2>생활 정보</h2>
+      <span class="small">번호를 누르면 바로 전화가 걸립니다</span>
+    </div>
+    <div class="cat-row" id="catRow" aria-label="분야 고르기"></div>
+    <div class="result-list" id="allList"></div>
+  </section>
+
+  <!-- ═════════════ 3. 사기 감별 ═════════════ -->
+  <section class="panel" id="panel-scam" role="tabpanel" aria-labelledby="tab-scam" hidden>
+    <div class="card">
+      <h2>사기 감별</h2>
+      <p class="small">
+        받은 문자·카톡·링크를 그대로 붙여넣으면, 미리 적어 둔 <b>규칙</b>과 비교해 위험 신호를 짚어 드립니다.
+        인공지능이 지어내지 않고, <b>입력한 글은 이 휴대폰 밖으로 나가지 않습니다.</b>
+      </p>
+      <label class="small" for="scamInput" style="display:block;margin:.6rem 0 .3rem;font-weight:700">문자 내용 붙여넣기</label>
+      <textarea id="scamInput" rows="6" spellcheck="false"
+        placeholder="예) [CJ대한통운] 고객님의 택배가 주소 불명으로 반송 예정입니다. 확인 ▶ http://bit.ly/…"></textarea>
+      <div class="example-row" id="examples" aria-label="예시 넣어 보기"></div>
+      <div class="action-row">
+        <button class="btn btn-primary" id="scamGo" type="button">검사하기</button>
+        <button class="btn btn-quiet" id="scamClear" type="button">지우기</button>
+      </div>
+    </div>
+
+    <div id="scamResult" aria-live="polite"></div>
+
+    <div class="card">
+      <h3>더 자세한 사기 감별기</h3>
+      <p class="small">수법 백과(8가지)와 상황별 대처법은 아래 페이지에서 볼 수 있습니다.</p>
+      <div class="link-row">
+        <a class="link-btn" href="https://kiboklee.github.io/scam-guard/" target="_blank" rel="noopener">
+          사기 감별기 전체 화면 ↗
+        </a>
+      </div>
+      <div class="note-box">
+        감별은 <b>참고용 보조 도구</b>입니다. 신고와 피해 구제는
+        <a href="tel:112">112</a>(경찰) · <a href="tel:1332">1332</a>(금융감독원) · <a href="tel:118">118</a>(한국인터넷진흥원)을 이용해 주세요.
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 4. 안내 ═════════════ -->
+  <section class="panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+    <div class="card">
+      <h2>손길콜 AI는 무엇인가요</h2>
+      <p>
+        휴대폰이 어려운 분도 <b>말로</b> 생활 정보를 찾을 수 있게 만든 안내 앱입니다.
+        전화번호·서류 떼는 방법·공과금·교통·택배처럼 매일 쓰는 일을 큰 글씨로 알려 드리고,
+        수상한 문자와 링크는 <b>규칙으로만</b> 감별합니다.
+      </p>
+      <div class="badge-row">
+        <span class="badge">100% 규칙 기반 감별</span>
+        <span class="badge">회원가입 없음</span>
+        <span class="badge">광고·결제 없음</span>
+        <span class="badge">위치·연락처 권한 없음</span>
+      </div>
+      <h3>이 앱이 하지 않는 일</h3>
+      <ul class="legal-list">
+        <li>어떤 신청·결제·예약도 대신 하지 않습니다. 안내만 합니다.</li>
+        <li>전화를 대신 걸거나 사람을 보내지 않습니다.</li>
+        <li>입력한 글을 서버로 보내거나 저장하지 않습니다.</li>
+        <li>어떤 기관·업체의 공식 앱도 아닙니다.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>꼭 알아두세요 (면책)</h2>
+      <p class="disclaimer">
+        <b>이 앱은 이기복이 개인 자격으로 만든 민간 앱입니다.</b>
+        정부·지방자치단체·경찰청·금융감독원·한국인터넷진흥원·소방청 등
+        <b>어떤 공공기관과도 무관</b>하며, 공공기관의 공식 앱이나 신고·민원 접수 창구가 아닙니다.
+        <b>어떤 의료기관·의료인과도 무관</b>하며, 진단·처방·치료에 관한 안내를 하지 않습니다.
+        기관의 로고나 표장을 쓰지 않습니다.
+      </p>
+      <p class="small" style="margin-top:.6rem">
+        안내하는 전화번호와 절차는 2026년 12월 13일 확인한 내용입니다.
+        기관·업체의 사정으로 바뀔 수 있으니, 중요한 일은 공식 누리집에서 한 번 더 확인하세요.
+        이 앱의 안내를 따르지 않아 생긴 결과에 대해 제작자는 책임을 지지 않습니다.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>개인정보</h2>
+      <ul class="legal-list">
+        <li>회원가입·로그인이 없습니다.</li>
+        <li>위치·연락처·사진·마이크 권한을 요구하지 않습니다. (말로 찾기는 브라우저의 음성 인식을 쓰며, 누를 때만 동작합니다.)</li>
+        <li>검사한 문자 내용은 기기 안에서만 처리되고 전송되지 않습니다.</li>
+        <li>글씨 크기 같은 설정만 이 기기에 저장됩니다.</li>
+      </ul>
+      <p class="small">자세한 내용은 <a href="./privacy.html">개인정보 처리방침</a>에 있습니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>약관·문의</h2>
+      <div class="link-row">
+        <a class="link-btn" href="./terms.html">이용약관</a>
+        <a class="link-btn" href="./privacy.html">개인정보 처리방침</a>
+      </div>
+      <p class="small" style="margin-top:.6rem">
+        제작: 이기복 · <a href="https://kiboklee.github.io" target="_blank" rel="noopener">kiboklee.github.io</a>
+      </p>
+      <p class="small">휴대폰 브라우저 메뉴에서 <b>‘홈 화면에 추가’</b>를 누르면 앱처럼 열 수 있습니다.</p>
+      <p class="tiny">버전 1.0.0 · 2026-12-13</p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="주요 화면">
+  <button id="tab-home" type="button" role="tab" aria-selected="true" aria-controls="panel-home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.5 4.5 9.5v9a1.5 1.5 0 0 0 1.5 1.5h4v-5.5h4V20h4a1.5 1.5 0 0 0 1.5-1.5v-9z"/>
+    </svg>
+    말로 찾기
+  </button>
+  <button id="tab-info" type="button" role="tab" aria-selected="false" aria-controls="panel-info">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4.5 5.5h6a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2h-6z"/>
+      <path d="M19.5 5.5h-6a2 2 0 0 0-2 2v11a2 2 0 0 1 2-2h6z"/>
+    </svg>
+    생활정보
+  </button>
+  <button id="tab-scam" type="button" role="tab" aria-selected="false" aria-controls="panel-scam">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.2 19 6v6.1c0 4.1-2.8 7.4-7 8.7-4.2-1.3-7-4.6-7-8.7V6z"/>
+      <path d="m8.8 12 2.2 2.2 4.2-4.4"/>
+    </svg>
+    사기 감별
+  </button>
+  <button id="tab-about" type="button" role="tab" aria-selected="false" aria-controls="panel-about">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 11v5.2M12 7.8h.01"/>
+    </svg>
+    안내
+  </button>
+</nav>
+
+<footer class="site-foot">
+  <p>이 앱은 이기복이 개인 자격으로 만든 민간 앱이며, 어떤 공공기관·의료기관과도 무관합니다.</p>
+  <p><a href="./terms.html">이용약관</a> · <a href="./privacy.html">개인정보 처리방침</a></p>
+  <p class="copy">© 2026 이기복 · 손길콜 AI · All Rights Reserved</p>
+  <p class="tiny">무단 복제·변형·재배포 금지</p>
+</footer>
+
+<script src="./assets/data.js?v=20261213a"></script>
+<script src="./assets/scam/rules.js?v=20261213a"></script>
+<script src="./assets/scam/engine.js?v=20261213a"></script>
+<script src="./assets/scam/content.js?v=20261213a"></script>
+<script src="./assets/app.js?v=20261213a"></script>
+</body>
+</html>

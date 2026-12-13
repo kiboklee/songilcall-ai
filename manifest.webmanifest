@@ -1,0 +1,37 @@
+{
+  "id": "/songilcall-ai/",
+  "name": "손길콜 AI — 말로 찾는 생활 안내",
+  "short_name": "손길콜 AI",
+  "description": "말로 물으면 생활 정보와 유용한 번호를 큰 글씨로 알려 드리고, 수상한 문자·링크는 규칙으로만 감별합니다. 가입 없음, 광고 없음, 서버 전송 없음.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./?src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#F6F4EE",
+  "theme_color": "#0E5C3F",
+  "categories": ["lifestyle", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "prefer_related_applications": false
+}
