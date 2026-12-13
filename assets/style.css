@@ -330,6 +330,12 @@ html[data-fs="3"] .tabbar button { font-size: .64rem; }
 html[data-fs="3"] .tabbar button svg { width: 1.4rem; height: 1.4rem; }
 html[data-fs="3"] .segbar button { font-size: .64rem; }
 
+/* 아주 좁은 화면(320px대)에서 아래 탭 이름이 붙지 않게 */
+@media (max-width: 330px) {
+  .tabbar button { font-size: .62rem; letter-spacing: -.05em; }
+  html[data-fs="3"] .tabbar button { font-size: .56rem; }
+}
+
 @media (min-width: 40rem) {
   .hero h2 { font-size: 1.45rem; }
   .mic-btn { width: 7.2rem; height: 7.2rem; }
