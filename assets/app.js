@@ -81,7 +81,8 @@
       var nk = norm(k);
       if (!nk) return;
       if (nk === q) score = Math.max(score, 12);
-      else if (nk.indexOf(q) >= 0 || q.indexOf(nk) >= 0) score += 5;
+      else if (nk.indexOf(q) >= 0) score += 5;
+      else if (q.indexOf(nk) >= 0) score += (nk.length <= 2 ? 2 : 5);
     });
     if (norm(it.summary).indexOf(q) >= 0) score += 2;
     if (norm((it.steps || []).join(' ')).indexOf(q) >= 0) score += 1;
@@ -422,7 +423,10 @@
   function renderScam(res) {
     if (!scamResult) return;
     var hits = (res.rules || []).map(function (r) {
-      var ev = (r.matches || []).map(function (m) { return '<code>' + esc(m) + '</code>'; }).join('');
+      var ev = (r.matches || []).map(function (m) {
+        var t = (m && typeof m === 'object') ? (m.text || '') : m;
+        return t ? '<code>' + esc(t) + '</code>' : '';
+      }).join('');
       return '<div class="hit"><h4>' + esc(r.title) + '</h4>' +
         (r.why ? '<p class="why">' + esc(r.why) + '</p>' : '') +
         (ev ? '<div class="ev">' + ev + '</div>' : '') + '</div>';

@@ -14,7 +14,8 @@ const ASSETS = [
   './assets/app.js?v=20261213a',
   './assets/scam/rules.js?v=20261213a',
   './assets/scam/engine.js?v=20261213a',
-  './assets/scam/content.js?v=20261213a'
+  './assets/scam/content.js?v=20261213a',
+  './assets/scam/tests.js?v=20261213a'
 ];
 
 self.addEventListener('install', (event) => {
