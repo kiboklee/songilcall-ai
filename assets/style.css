@@ -119,8 +119,8 @@ main { max-width: 44rem; margin: 0 auto; padding: 0 1rem 1.4rem; }
   transition: transform .12s ease, box-shadow .12s ease;
 }
 .mic-btn:active { transform: scale(.97); }
-.mic-btn svg { width: 2.6rem; height: 2.6rem; }
-.mic-btn .mic-text { font-size: .62rem; font-weight: 700; margin-top: -.15rem; letter-spacing: -.02em; }
+.mic-btn svg { width: 2.35rem; height: 2.35rem; margin-top: .2rem; }
+.mic-btn .mic-text { font-size: .6rem; font-weight: 700; margin: 0 0 .5rem; letter-spacing: -.02em; opacity: .95; }
 .mic-btn[aria-pressed="true"] {
   background: radial-gradient(circle at 32% 28%, #E4573D 0%, var(--accent) 62%, #8C2C08 100%);
   box-shadow: 0 0 0 .5rem rgba(194, 65, 12, .16), 0 8px 22px rgba(140, 44, 8, .34);
