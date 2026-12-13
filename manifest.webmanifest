@@ -8,11 +8,18 @@
   "start_url": "./?src=pwa",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#F6F4EE",
   "theme_color": "#0E5C3F",
-  "categories": ["lifestyle", "utilities", "productivity"],
+  "categories": [
+    "lifestyle",
+    "utilities",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "./icons/icon-192.png",
@@ -33,5 +40,21 @@
       "purpose": "maskable"
     }
   ],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "./screenshots/home.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "말로 찾기 첫 화면"
+    },
+    {
+      "src": "./screenshots/scam.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "사기 감별 결과 화면"
+    }
+  ]
 }
