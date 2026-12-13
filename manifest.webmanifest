@@ -64,6 +64,13 @@
       "label": "오늘 내 수첩"
     },
     {
+      "src": "./screenshots/quiz.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "큰 글씨 두뇌 퀴즈"
+    },
+    {
       "src": "./screenshots/scam.png",
       "sizes": "540x960",
       "type": "image/png",

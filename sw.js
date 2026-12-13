@@ -12,6 +12,7 @@ const ASSETS = [
   './screenshots/home.png',
   './screenshots/call.png',
   './screenshots/note.png',
+  './screenshots/quiz.png',
   './screenshots/scam.png',
   './assets/style.css?v=20261213b',
   './assets/data.js?v=20261213b',
