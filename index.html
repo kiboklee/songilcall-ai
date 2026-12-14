@@ -1,24 +1,24 @@
 <!DOCTYPE html>
-<!-- 손길콜 AI 1.1.0 · 2026-12-13 빌드 (index.html과 assets/를 고친 뒤 build_miniapp.py로 미니앱 판을 만듭니다) -->
+<!-- 손길콜 AI 1.2.0 · 2026-12-14 빌드 (index.html과 assets/를 고친 뒤 build_miniapp.py로 미니앱 판을 만듭니다) -->
 <html lang="ko" data-fs="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>손길콜 AI — 말로 찾는 생활 안내 · 사기 감별</title>
-<meta name="description" content="어르신도 쉽게 쓰는 생활 안내 앱. 말로 물으면 유용한 번호와 방법을 큰 글씨로 알려 드리고, 수상한 문자·링크는 규칙으로만 감별합니다. 가족 전화·오늘 수첩·큰 글씨 퀴즈까지. 가입 없음, 광고 없음, 서버 전송 없음.">
+<title>손길콜 AI — 말씀으로 찾는 생활 안내 · 사기 감별</title>
+<meta name="description" content="어르신도 쉽게 쓰는 생활 안내 앱. 말씀하시면 유용한 번호와 방법을 큰 글씨로 알려 드리고, 수상한 문자·링크는 규칙으로만 감별합니다. 가족 전화·일정 수첩·성우 음성 안내까지. 가입 없음, 광고 없음, 서버 전송 없음.">
 <meta name="author" content="이기복">
 <meta name="theme-color" content="#0E5C3F">
 <link rel="canonical" href="https://kiboklee.github.io/songilcall-ai/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="손길콜 AI">
-<meta property="og:title" content="손길콜 AI — 말로 찾는 생활 안내 · 사기 감별">
-<meta property="og:description" content="말로 물으면 생활 정보와 유용한 번호를 큰 글씨로. 가족 전화·오늘 수첩·큰 글씨 퀴즈. 수상한 문자·링크는 100% 규칙으로 감별합니다.">
+<meta property="og:title" content="손길콜 AI — 말씀으로 찾는 생활 안내 · 사기 감별">
+<meta property="og:description" content="말씀하시면 생활 정보와 유용한 번호를 큰 글씨로. 가족 전화·일정 수첩·성우 음성 안내. 수상한 문자·링크는 100% 규칙으로 감별합니다.">
 <meta property="og:url" content="https://kiboklee.github.io/songilcall-ai/">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./assets/style.css?v=20261213b">
+<link rel="stylesheet" href="./assets/style.css?v=20261214a">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 바로 가기</a>
@@ -36,7 +36,7 @@
       </span>
       <div>
         <h1>손길콜 AI</h1>
-        <p class="brand-sub">말로 찾는 생활 안내</p>
+        <p class="brand-sub">말씀으로 찾는 생활 안내</p>
       </div>
     </div>
   </div>
@@ -55,21 +55,21 @@
 
 <main id="main">
 
-  <!-- ═════════════ 1. 말로 찾기 ═════════════ -->
+  <!-- ═════════════ 1. 말씀 찾기 ═════════════ -->
   <section class="panel" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
     <div class="hero">
       <h2>무엇을 도와드릴까요?</h2>
 
       <div class="mic-wrap">
-        <button class="mic-btn" id="mic" type="button" aria-pressed="false" aria-label="말로 찾기 시작">
+        <button class="mic-btn" id="mic" type="button" aria-pressed="false" aria-label="말씀 찾기 시작">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 3a3.2 3.2 0 0 0-3.2 3.2v5.1a3.2 3.2 0 0 0 6.4 0V6.2A3.2 3.2 0 0 0 12 3z"/>
             <path d="M6.2 10.9a.9.9 0 0 1 1.8 0 4 4 0 0 0 8 0 .9.9 0 0 1 1.8 0 5.8 5.8 0 0 1-4.9 5.7v2.6a.9.9 0 0 1-1.8 0v-2.6a5.8 5.8 0 0 1-4.9-5.7z"/>
           </svg>
-          <span class="mic-text">말로 찾기</span>
+          <span class="mic-text">말씀 찾기</span>
         </button>
       </div>
-      <p class="mic-hint" id="micHint" role="status">동그란 버튼을 누르고 말하면 찾아 드려요.</p>
+      <p class="mic-hint" id="micHint" role="status">동그란 버튼을 누르고 말씀하시면 찾아 드려요.</p>
 
       <div class="search-row">
         <input id="q" type="search" inputmode="search" autocomplete="off"
@@ -153,38 +153,75 @@
     <div class="result-list" id="allList"></div>
   </section>
 
-  <!-- ═════════════ 3. 오늘 내 수첩 ═════════════ -->
+  <!-- ═════════════ 3. 일정 수첩 (복지관·병원·약·손주) ═════════════ -->
   <section class="panel" id="panel-note" role="tabpanel" aria-labelledby="tab-note" hidden>
     <div class="section-title">
-      <h2>오늘 내 수첩</h2>
+      <h2>일정 수첩</h2>
       <span class="small" id="noteDate">오늘</span>
     </div>
 
-    <div class="card note-card">
-      <label class="small note-label" for="noteInput">오늘 챙길 것을 적어 두세요</label>
+    <div class="card sched-card">
+      <p class="sched-step"><span class="step-num">1</span> 날짜 <span class="sched-opt">그대로 두면 오늘</span></p>
+      <div class="pick-row" id="datePick" role="group" aria-label="날짜 고르기"></div>
+
+      <p class="sched-step"><span class="step-num">2</span> 시간 <span class="sched-opt">몰라도 됩니다</span></p>
+      <div class="pick-row" id="timePick" role="group" aria-label="시간 고르기"></div>
+
+      <p class="sched-step"><span class="step-num">3</span> 무엇인지 누르면 바로 들어갑니다</p>
+      <div class="quick-row" id="quickRow">
+        <button class="quick" type="button" data-quick="복지관" data-kind="welfare"><span class="q-emoji" aria-hidden="true">🏛️</span> 복지관</button>
+        <button class="quick" type="button" data-quick="병원" data-kind="hospital"><span class="q-emoji" aria-hidden="true">🏥</span> 병원</button>
+        <button class="quick" type="button" data-quick="약 먹기" data-kind="med"><span class="q-emoji" aria-hidden="true">💊</span> 약 먹기</button>
+        <button class="quick" type="button" data-quick="손주 만나기" data-kind="grand"><span class="q-emoji" aria-hidden="true">🧒</span> 손주 약속</button>
+      </div>
+
+      <p class="draft-sum" id="draftSum" role="status" aria-live="polite"></p>
+
       <div class="note-add">
         <input id="noteInput" type="text" maxlength="40" autocomplete="off"
-               placeholder="예) 가스불 확인" aria-label="수첩에 적을 것">
+               placeholder="그 밖에 적을 것 (예: 경로당 회의)" aria-label="수첩에 적을 것">
         <button class="btn btn-primary" type="button" id="noteAdd">넣기</button>
       </div>
-      <p class="note-tip">적은 것은 이 휴대폰에만 저장됩니다. 날이 바뀌면 동그라미 표시가 새로 시작됩니다.</p>
+      <p class="note-tip">적은 일정은 이 휴대폰에만 저장되고 어디로도 보내지 않습니다. 날짜가 지난 일정은 아래 ‘지난 일정’에 모아 둡니다.</p>
 
-      <div class="note-list" id="noteList" aria-live="polite"></div>
+      <div class="sched-list" id="noteList" aria-live="polite"></div>
 
       <div class="note-foot">
-        <span class="note-progress" id="noteProgress">0개 중 0개 마침</span>
+        <span class="note-progress" id="noteProgress">오늘 일정 0개 중 0개 마침</span>
         <button class="btn btn-quiet btn-small" type="button" id="noteSpeak">🔊 수첩 읽어 주기</button>
+      </div>
+    </div>
+
+    <div class="card sched-edit" id="schedEdit" hidden>
+      <div class="card-head">
+        <h2 id="schedEditTitle">일정 넣기</h2>
+        <button class="btn btn-quiet btn-small" type="button" id="schedEditClose">닫기</button>
+      </div>
+      <label class="note-label" for="schedText">무엇인지 적어 주세요</label>
+      <input id="schedText" type="text" maxlength="40" autocomplete="off" placeholder="예) 복지관 가는 날, 혈압약">
+      <p class="sched-step">날짜</p>
+      <div class="pick-row" id="editDatePick" role="group" aria-label="날짜 고르기"></div>
+      <p class="sched-step">시간</p>
+      <div class="pick-row" id="editTimePick" role="group" aria-label="시간 고르기"></div>
+      <div class="pick-native">
+        <label>다른 날 <input type="date" id="pickDate" aria-label="달력에서 날짜 고르기"></label>
+        <label>다른 시각 <input type="time" id="pickTime" aria-label="시각 직접 고르기"></label>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-primary" type="button" id="schedSave">저장</button>
+        <button class="btn btn-ghost" type="button" id="schedDelete">지우기</button>
       </div>
     </div>
 
     <div class="card">
       <h2>수첩 쓰는 법</h2>
       <ol class="steps">
-        <li>위 칸에 오늘 챙길 것을 적고 <b>넣기</b>를 누릅니다. (예: 가스불 확인, 물 한 잔)</li>
-        <li>일을 마쳤으면 <b>동그라미</b>를 누릅니다. 초록 체크가 생깁니다.</li>
-        <li>지우려면 오른쪽 <b>✕</b>를 두 번 누릅니다.</li>
+        <li><b>날짜</b>(오늘·내일·모레·매일)와 <b>시간</b>을 고릅니다.</li>
+        <li><b>복지관·병원·약 먹기·손주 약속</b> 가운데 하나를 누르면 그대로 들어갑니다.</li>
+        <li>다녀오셨으면 왼쪽 <b>동그라미</b>를 누릅니다. 초록 체크가 생기고 줄은 남습니다.</li>
+        <li>고치거나 지우려면 오른쪽 <b>고치기</b>를 누릅니다. 지우기는 한 번 더 눌러야 지워집니다.</li>
       </ol>
-      <p class="small">이 수첩은 제가 적은 것을 그대로 두는 개인 메모장입니다. 어떤 안내나 조언도 하지 않습니다.</p>
+      <p class="small">이 수첩은 제가 적은 일정을 그대로 두는 개인 메모장입니다. 어떤 안내나 조언도 하지 않으며, 적은 내용은 이 기기 안에만 남습니다.</p>
     </div>
   </section>
 
@@ -228,19 +265,19 @@
     <div class="card">
       <h2>손길콜 AI는 무엇인가요</h2>
       <p>
-        휴대폰이 어려운 분도 <b>말로</b> 생활 정보를 찾을 수 있게 만든 안내 앱입니다.
+        휴대폰이 어려운 분도 <b>말씀으로</b> 생활 정보를 찾을 수 있게 만든 안내 앱입니다.
         전화번호·서류 떼는 방법·공과금·교통·택배처럼 매일 쓰는 일을 큰 글씨로 알려 드리고,
         수상한 문자와 링크는 <b>규칙으로만</b> 감별합니다.
       </p>
       <h3>이 앱에서 할 수 있는 일</h3>
       <ul class="legal-list">
-        <li><b>말로 찾기</b> — 동그란 버튼을 누르고 말하면 생활 안내를 찾아 드립니다.</li>
+        <li><b>말씀 찾기</b> — 동그란 버튼을 누르고 말씀하시면 생활 안내를 찾아 드립니다.</li>
         <li><b>생활정보</b> — 8개 분야 안내. 번호를 누르면 바로 전화가 걸립니다.</li>
         <li><b>가족·긴급 전화</b> — 가족 번호를 넣어 두고 큰 버튼 하나로 겁니다. 112·119·110도 함께 있습니다.</li>
-        <li><b>오늘 내 수첩</b> — 오늘 챙길 것을 적고 동그라미로 표시합니다.</li>
+        <li><b>일정 수첩</b> — 복지관 가는 날, 병원 예약, 약 먹는 시간, 손주 약속을 날짜·시간까지 적어 두고 동그라미로 표시합니다.</li>
         <li><b>두뇌 퍼즐</b> — 하루 한 문제, 사자성어와 산수. 큰 글씨로 풉니다.</li>
         <li><b>사기 감별</b> — 받은 문자·링크의 위험 신호를 규칙으로 짚어 드립니다.</li>
-        <li><b>읽어 주기</b> — 화면의 안내를 소리로 들을 수 있습니다.</li>
+        <li><b>읽어 주기</b> — 화면마다 준비한 성우 목소리 안내를 소리로 듣고, 기기가 지원하면 화면의 글자까지 이어서 들려 드립니다.</li>
       </ul>
       <div class="badge-row">
         <span class="badge">100% 규칙 기반 감별</span>
@@ -277,10 +314,11 @@
       <h2>개인정보</h2>
       <ul class="legal-list">
         <li>회원가입·로그인이 없습니다.</li>
-        <li>위치·연락처·사진·마이크 권한을 요구하지 않습니다. (말로 찾기는 브라우저의 음성 인식을 쓰며, 누를 때만 동작합니다.)</li>
+        <li>위치·연락처·사진·마이크 권한을 요구하지 않습니다. (말씀 찾기는 브라우저의 음성 인식을 쓰며, 누를 때만 동작합니다.)</li>
         <li>검사한 문자 내용은 기기 안에서만 처리되고 전송되지 않습니다.</li>
-        <li>글씨 크기 설정, 가족 전화번호, 수첩에 적은 내용은 이 기기에만 저장됩니다.</li>
-        <li>가족 전화번호와 수첩은 화면에서 직접 지울 수 있습니다.</li>
+        <li>글씨 크기 설정, 가족 전화번호, 일정 수첩에 적은 날짜·시간·내용은 이 기기에만 저장됩니다.</li>
+        <li>가족 전화번호와 일정 수첩은 화면에서 직접 지울 수 있습니다.</li>
+        <li>읽어 주기는 앱에 들어 있는 성우 음성 파일과 기기의 음성 합성 기능을 쓰며, 적은 내용을 밖으로 보내지 않습니다.</li>
       </ul>
       <p class="small">자세한 내용은 <a href="./privacy.html">개인정보 처리방침</a>에 있습니다.</p>
     </div>
@@ -295,7 +333,7 @@
         제작: 이기복 · <a href="https://kiboklee.github.io" target="_blank" rel="noopener">kiboklee.github.io</a>
       </p>
       <p class="small">휴대폰 브라우저 메뉴에서 <b>‘홈 화면에 추가’</b>를 누르면 앱처럼 열 수 있습니다.</p>
-      <p class="tiny">버전 1.1.0 · 2026-12-13</p>
+      <p class="tiny">버전 1.2.0 · 2026-12-14</p>
     </div>
   </section>
 
@@ -306,7 +344,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 3.5 4.5 9.5v9a1.5 1.5 0 0 0 1.5 1.5h4v-5.5h4V20h4a1.5 1.5 0 0 0 1.5-1.5v-9z"/>
     </svg>
-    말로 찾기
+    말씀 찾기
   </button>
   <button id="tab-info" type="button" role="tab" aria-selected="false" aria-controls="panel-info">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -345,11 +383,11 @@
   <p class="tiny">무단 복제·변형·재배포 금지</p>
 </footer>
 
-<script src="./assets/data.js?v=20261213b"></script>
-<script src="./assets/scam/rules.js?v=20261213b"></script>
-<script src="./assets/scam/engine.js?v=20261213b"></script>
-<script src="./assets/scam/content.js?v=20261213b"></script>
-<script src="./assets/scam/tests.js?v=20261213b"></script>
-<script src="./assets/app.js?v=20261213b"></script>
+<script src="./assets/data.js?v=20261214a"></script>
+<script src="./assets/scam/rules.js?v=20261214a"></script>
+<script src="./assets/scam/engine.js?v=20261214a"></script>
+<script src="./assets/scam/content.js?v=20261214a"></script>
+<script src="./assets/scam/tests.js?v=20261214a"></script>
+<script src="./assets/app.js?v=20261214a"></script>
 </body>
 </html>

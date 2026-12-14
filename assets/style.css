@@ -450,6 +450,84 @@ html[data-fs="3"] .segbar button { font-size: .64rem; }
   background: var(--brand-soft); border-radius: 999px; padding: .28rem .75rem;
 }
 
+/* ── 일정 수첩 (복지관·병원·약·손주 약속) ─────────────────────────── */
+.sched-card { border: 2px solid #DCE7DF; }
+.sched-step {
+  display: flex; align-items: center; gap: .4rem;
+  font-size: .84rem; font-weight: 800; color: var(--brand-dark);
+  margin: .8rem 0 .4rem;
+}
+.sched-step:first-child { margin-top: 0; }
+.step-num {
+  flex: 0 0 auto; width: 1.4rem; height: 1.4rem; border-radius: 50%;
+  background: var(--brand); color: #fff; display: grid; place-items: center;
+  font-size: .74rem; font-weight: 900;
+}
+.sched-opt { font-weight: 600; color: var(--muted); }
+.pick-row { display: flex; flex-wrap: wrap; gap: .35rem; }
+.pick {
+  font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer;
+  background: #fff; color: var(--ink); border: 2px solid var(--line);
+  border-radius: 12px; padding: .45rem .6rem; min-height: 2.85rem;
+}
+.pick[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.pick:focus-visible { outline: 3px solid rgba(14, 92, 63, .3); outline-offset: 2px; }
+.quick-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.quick {
+  display: flex; align-items: center; justify-content: center; gap: .35rem;
+  font: inherit; font-size: 1rem; font-weight: 900; letter-spacing: -.02em; cursor: pointer;
+  background: #fff; color: var(--brand-dark); border: 2px solid #BCD8C8;
+  border-radius: 14px; padding: .7rem .35rem; min-height: 3.4rem; text-align: center;
+}
+.quick:active { background: var(--brand-soft); }
+.quick:focus-visible { outline: 3px solid rgba(14, 92, 63, .3); outline-offset: 2px; }
+.quick .q-emoji { font-size: 1.15rem; line-height: 1; }
+.draft-sum {
+  margin: .6rem 0 0; font-size: .84rem; font-weight: 700; color: var(--brand-dark);
+  background: var(--brand-soft); border-radius: 10px; padding: .45rem .65rem; line-height: 1.45;
+}
+.draft-sum b { font-weight: 900; }
+.sched-list { display: grid; gap: .9rem; margin-top: .9rem; }
+.sched-day-head {
+  display: flex; align-items: baseline; gap: .45rem; flex-wrap: wrap;
+  padding: 0 .1rem .35rem; border-bottom: 2px solid var(--line); margin-bottom: .45rem;
+}
+.sched-day-head b { font-size: 1rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -.02em; }
+.sched-day-head span { font-size: .76rem; color: var(--muted); }
+.sched-day.is-today .sched-day-head b::before {
+  content: '●'; color: var(--brand); margin-right: .3rem; font-size: .7rem; vertical-align: .12em;
+}
+.sched-day .note-row + .note-row { margin-top: .4rem; }
+.note-body { display: flex; flex-direction: column; gap: .12rem; min-width: 0; align-items: flex-start; }
+.note-time {
+  font-size: .78rem; font-weight: 800; color: #8A5B12; background: #FBF0D8;
+  border-radius: 6px; padding: .05rem .4rem;
+}
+.note-edit {
+  flex: 0 0 auto; font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer;
+  background: #fff; color: var(--brand-dark); border: 2px solid var(--line);
+  border-radius: 12px; padding: 0 .6rem; min-width: 3.4rem;
+}
+.note-edit:focus-visible { outline: 3px solid rgba(14, 92, 63, .3); outline-offset: 2px; }
+.sched-past { margin-top: .9rem; }
+.sched-past summary {
+  cursor: pointer; font-size: .84rem; font-weight: 800; color: var(--muted);
+  padding: .5rem .2rem;
+}
+.pick-native { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin-top: .5rem; font-size: .82rem; font-weight: 700; color: var(--muted); }
+.pick-native input {
+  font: inherit; font-size: .88rem; padding: .45rem .5rem;
+  border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); min-width: 0;
+}
+.sched-edit { border: 2px solid #BCD8C8; }
+.sched-edit input[type="text"] {
+  width: 100%; font: inherit; font-size: 1rem; padding: .8rem .8rem;
+  border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink);
+}
+.sched-edit input[type="text"]:focus { outline: 3px solid rgba(14, 92, 63, .2); border-color: var(--brand); }
+.sched-edit .action-row { margin-top: .8rem; }
+#schedDelete[data-confirm="1"] { background: var(--danger); color: #fff; border-color: var(--danger); }
+
 /* ── 큰 글씨 두뇌 퍼즐 ──────────────────────────────────────────── */
 .quiz-card { border: 2px solid #DCE7DF; }
 .quiz-q {

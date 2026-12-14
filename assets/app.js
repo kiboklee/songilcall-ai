@@ -1,7 +1,7 @@
 /* =========================================================================
    손길콜 AI — 화면 동작
-   · 말로 찾기(음성 입력) · 생활 정보 검색 · 읽어 주기(음성 출력)
-   · 가족·긴급 단축전화 · 오늘 내 수첩 · 큰 글씨 두뇌 퀴즈
+   · 말씀 찾기(음성 입력) · 생활 정보 검색 · 읽어 주기(성우 음성 파일 + 기기 음성)
+   · 가족·긴급 단축전화 · 일정 수첩(복지관·병원·약·손주) · 큰 글씨 두뇌 퀴즈
    · 사기 감별(scam-guard 규칙 엔진 내장) · 글자 크게
    · 서버로 보내는 것 없음. 모든 처리는 이 기기 안에서 끝납니다.
    ========================================================================= */
@@ -191,8 +191,27 @@
     });
   }
 
-  /* ── 읽어 주기 (음성 출력) ───────────────────────────────────────── */
+  /* ── 읽어 주기: 실제 성우 음성(<audio>) + 기기 음성(speechSynthesis) ──────
+     · 피클 앱(안드로이드 웹뷰)에서는 speechSynthesis가 잠겨 있어 소리가 나지 않습니다.
+       그래서 화면마다 성우가 직접 녹음한 mp3를 <audio>로 먼저 들려 주고,
+       기기 음성이 살아 있는 크롬 같은 브라우저에서는 그 뒤에 화면의 글자
+       (검색 결과·수첩의 오늘 일정 등)를 이어서 읽어 줍니다.
+     · 어느 쪽도 안 되면 조용히 끝나지 않고, 무엇이 막혔는지 화면에 알려 줍니다. */
+  var AUDIO_DIR = 'assets/audio/';
+  var CLIPS = {
+    home: 'home.mp3',
+    info: 'info.mp3',
+    note: 'note.mp3',
+    scam_warn: 'scam_warn.mp3',
+    scam_info: 'scam_info.mp3',
+    about: 'about.mp3'
+  };
   var speaking = false;
+  var player = null;
+  var clipNext = null;       /* mp3 재생이 끝나면 이어서 할 일 */
+  var ttsOK = false;         /* 기기 음성으로 실제 소리가 났는지 (한 번 확인되면 기억) */
+  var TTS_WAIT = 1400;       /* 웹뷰처럼 음성 엔진이 없을 때 오래 기다리지 않습니다 */
+
   function ttsSupported() {
     return 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
   }
@@ -204,12 +223,58 @@
     if (t) t.textContent = speaking ? '읽기 멈춤' : '읽어 주기';
     if (ico) ico.textContent = speaking ? '⏹' : '🔊';
   }
-  function speak(text) {
-    if (!text) return;
-    if (!ttsSupported()) {
-      toast('이 기기에서는 읽어 주기가 지원되지 않습니다.');
-      return;
+  function setSpeaking(on) {
+    speaking = on;
+    updateSpeakBtn();
+  }
+
+  function audioPlayer() {
+    if (player) return player;
+    try {
+      player = new Audio();
+      player.preload = 'auto';
+      player.setAttribute('playsinline', '');
+      player.addEventListener('ended', onClipDone);
+      player.addEventListener('error', onClipDone);
+    } catch (e) { player = null; }
+    return player;
+  }
+  function onClipDone() {
+    var f = clipNext;
+    clipNext = null;
+    if (f) f();
+  }
+
+  /* 성우 음성 파일 재생. 파일이 없거나 재생이 막히면 다음 할 일로 넘깁니다. */
+  function playClip(key, next) {
+    var a = audioPlayer();
+    var file = CLIPS[key];
+    if (!a || !file) { if (next) next(); return; }
+    clipNext = next || null;
+    try {
+      a.pause();
+      a.src = AUDIO_DIR + file;
+      if (a.load) a.load();
+      a.currentTime = 0;
+      var p = a.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () { if (clipNext) onClipDone(); });
+      }
+    } catch (e) { if (clipNext) onClipDone(); }
+  }
+
+  /* 기기 음성으로 글자를 읽습니다.
+     onDone: 끝났을 때, onFail: 소리가 시작되지 않았을 때(잠긴 기기) */
+  function speakTTS(text, onDone, onFail) {
+    var done = false;
+    function finish(failed) {
+      if (done) return;
+      done = true;
+      if (failed && onFail) onFail();
+      else if (onDone) onDone();
     }
+    if (!text || !ttsSupported()) { finish(true); return; }
+    var started = false;
     try {
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
@@ -220,26 +285,74 @@
         return (v.lang || '').toLowerCase().indexOf('ko') === 0;
       })[0];
       if (ko) u.voice = ko;
-      u.onstart = function () { speaking = true; updateSpeakBtn(); };
-      u.onend = function () { speaking = false; updateSpeakBtn(); };
-      u.onerror = function () { speaking = false; updateSpeakBtn(); };
-      speaking = true;
-      updateSpeakBtn();
+      u.onstart = function () { started = true; ttsOK = true; };
+      u.onend = function () { finish(false); };
+      u.onerror = function () { finish(!started); };
       window.speechSynthesis.speak(u);
-      /* 안드로이드 웹뷰에서 잠긴 상태로 남는 경우를 풀어 줍니다. */
       if (window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
-    } catch (e) {
-      speaking = false;
-      updateSpeakBtn();
-      toast('읽어 주기를 시작하지 못했습니다.');
-    }
+      setTimeout(function () {
+        if (!started) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+          finish(true);
+        }
+      }, TTS_WAIT);
+    } catch (e) { finish(true); }
   }
+
   function stopSpeak() {
+    clipNext = null;
+    if (player) { try { player.pause(); } catch (e) {} }
     if (ttsSupported()) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-    speaking = false;
-    updateSpeakBtn();
+    setSpeaking(false);
   }
-  function speakItem(it) {
+
+  function clipForTab(tab) {
+    if (tab === 'info') return 'info';
+    if (tab === 'note') return 'note';
+    if (tab === 'scam') return (lastScam && lastScam.level === 'high') ? 'scam_warn' : 'scam_info';
+    if (tab === 'about') return 'about';
+    return 'home';
+  }
+
+  /* 화면 하나 읽기: 성우 음성 → (기기가 되면) 지금 화면에만 있는 글자 */
+  function readScreen(clipKey, ttsText) {
+    if (speaking) { stopSpeak(); return; }
+    setSpeaking(true);
+    playClip(clipKey, function () {
+      if (!speaking) return;
+      speakTTS(ttsText || '', function () { setSpeaking(false); }, function () { setSpeaking(false); });
+    });
+  }
+
+  /* 지금 화면에서만 알 수 있는 것(검색 결과, 오늘 일정, 검사 결과)만 따로 모읍니다. */
+  function screenTTS() {
+    if (currentTab === 'home') {
+      if (!lastResults.length) return '';
+      return '지금 ' + lastQuery + '로 찾은 안내가 ' + lastResults.length + '개 있습니다. 첫 번째는 ' +
+        lastResults[0].title + '입니다.';
+    }
+    if (currentTab === 'info') {
+      var parts = [];
+      if (activeCat !== 'all') {
+        var c = D.CATS.filter(function (x) { return x.id === activeCat; })[0];
+        if (c) parts.push('지금은 ' + c.name + ' 분야입니다.');
+      }
+      var n = ITEMS.filter(function (it) { return activeCat === 'all' || it.cat === activeCat; }).length;
+      parts.push('여기에는 ' + n + '가지 안내가 있습니다.');
+      return parts.join(' ');
+    }
+    if (currentTab === 'note') return noteSummarySpeech();
+    if (currentTab === 'scam') {
+      if (!lastScam) return '';
+      var head = '검사 결과는 ' + String(lastScam.levelLabel || '').replace(/[^\w가-힣 ]/g, '') + '입니다. ' + lastScam.headline;
+      var hits = (lastScam.rules || []).length;
+      if (hits) head += ' 걸린 신호는 ' + hits + '개입니다.';
+      return head;
+    }
+    return '';
+  }
+
+  function itemSpeech(it) {
     var parts = [it.title + '.', it.summary];
     if (it.steps && it.steps.length) {
       parts.push('이렇게 하세요.');
@@ -249,57 +362,26 @@
       parts.push('전화번호는 ' + it.tels.map(function (t) { return t.label; }).join(', ') + ' 입니다.');
     }
     if (it.tip) parts.push('알아두면 좋아요. ' + it.tip);
-    speak(parts.join(' '));
+    return parts.join(' ');
   }
 
-  /* 지금 화면에서 가장 쓸모 있는 말을 소리 내어 읽습니다. */
-  function speechForScreen() {
-    if (currentTab === 'home') {
-      var parts = ['손길콜 AI입니다.', '무엇을 도와드릴까요?', '동그란 버튼을 누르고 말하면 생활 안내를 찾아 드립니다.'];
-      if (lastResults.length) {
-        parts.push('지금 “' + lastQuery + '”로 찾은 안내가 ' + lastResults.length + '개 있습니다.');
-        parts.push('첫 번째는 ' + lastResults[0].title + '입니다.');
-      }
-      parts.push('급할 때는 가족 긴급 전화에서 112 경찰, 119 소방 구조를 누르세요.');
-      return parts.join(' ');
-    }
-    if (currentTab === 'info') {
-      var t = ['생활 정보입니다.', '분야를 고르면 그 분야 안내를 보여 드립니다.', '모두 ' + ITEMS.length + '가지 안내가 있습니다.'];
-      if (activeCat !== 'all') {
-        var c = D.CATS.filter(function (x) { return x.id === activeCat; })[0];
-        if (c) t.push('지금은 ' + c.name + ' 분야입니다.');
-      } else {
-        t.push('번호를 누르면 바로 전화가 걸립니다.');
-      }
-      return t.join(' ');
-    }
-    if (currentTab === 'note') {
-      var items = notes.filter(function (n) { return n.x; });
-      if (!items.length) return '오늘 내 수첩입니다. 아직 적은 것이 없습니다. 위 칸에 오늘 챙길 것을 적어 보세요.';
-      var done = 0;
-      var lines = items.map(function (n, i) {
-        var d = (n.d === todayKey());
-        if (d) done++;
-        return (i + 1) + '번 ' + n.x + (d ? ', 마쳤습니다.' : ', 아직입니다.');
-      });
-      return '오늘 내 수첩입니다. 모두 ' + items.length + '가지 가운데 ' + done + '가지를 마쳤습니다. ' + lines.join(' ');
-    }
-    if (currentTab === 'scam') {
-      if (lastScam && lastScam.levelLabel) {
-        return '사기 감별 결과입니다. ' + lastScam.levelLabel.replace(/[^\w가-힣 ]/g, '') + '. ' +
-          lastScam.headline + '. 돈이나 개인정보가 오가는 일이면 112, 1332, 118로 직접 확인하세요.';
-      }
-      return '사기 감별입니다. 받은 문자나 링크를 붙여넣고 검사하기를 누르면 위험 신호를 짚어 드립니다. 입력한 글은 이 휴대폰 밖으로 나가지 않습니다.';
-    }
-    return '안내입니다. 이 앱은 이기복이 개인 자격으로 만든 민간 앱이며, 어떤 공공기관과도 무관합니다. ' +
-      '이용약관과 개인정보 처리방침은 이 화면에서 볼 수 있습니다.';
+  /* 안내 하나 읽기. 기기 음성이 잠긴 화면(피클 앱)에서는 그 화면의 성우 안내로 대신합니다. */
+  function speakItem(it) {
+    if (speaking) stopSpeak();
+    setSpeaking(true);
+    speakTTS(itemSpeech(it), function () { setSpeaking(false); }, function () {
+      var clip = clipForTab(currentTab);
+      if (!clip) { setSpeaking(false); toast('이 기기에서는 읽어 주기가 잠겨 있습니다.'); return; }
+      toast('이 화면에서는 글자 읽기가 잠겨 있어, 화면 안내를 성우 목소리로 들려 드립니다.');
+      playClip(clip, function () { if (speaking) setSpeaking(false); });
+    });
   }
 
   var speakBtn = $('#speakBtn');
   if (speakBtn) {
     speakBtn.addEventListener('click', function () {
       if (speaking) { stopSpeak(); return; }
-      speak(speechForScreen());
+      readScreen(clipForTab(currentTab), screenTTS());
     });
   }
   updateSpeakBtn();
@@ -323,7 +405,7 @@
     toastTimer = setTimeout(function () { el.hidden = true; }, 3200);
   }
 
-  /* ── 홈: 말로 찾기 ──────────────────────────────────────────────── */
+  /* ── 홈: 말씀 찾기 ──────────────────────────────────────────────── */
   var input = $('#q');
   var resultList = $('#resultList');
   var resultHead = $('#resultHead');
@@ -379,7 +461,7 @@
     var el = $('#searchResult');
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (!list.length) {
-      toast('“' + text + '”에 맞는 안내를 찾지 못했어요. 다른 말로 해 보세요.');
+      toast('“' + text + '”에 맞는 안내를 찾지 못했어요. 다른 낱말을 넣어 보세요.');
     }
   }
 
@@ -423,7 +505,7 @@
     if (micBtn) {
       micBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       var label = $('.mic-text', micBtn);
-      if (label) label.textContent = on ? '듣는 중' : '말로 찾기';
+      if (label) label.textContent = on ? '듣는 중' : '말씀 찾기';
     }
     if (micHint && msg) micHint.textContent = msg;
   }
@@ -433,16 +515,16 @@
       var a = document.createElement('a');
       a.className = 'mic-btn';
       a.href = 'https://kiboklee.github.io/songilcall-ai/#home';
-      a.setAttribute('aria-label', '말로 찾기 — 웹앱에서 열기');
+      a.setAttribute('aria-label', '말씀 찾기 — 웹앱에서 열기');
       a.innerHTML = micBtn.innerHTML;
       var lbl = $('.mic-text', a);
-      if (lbl) lbl.textContent = '말로 찾기';
+      if (lbl) lbl.textContent = '말씀 찾기';
       micBtn.parentNode.replaceChild(a, micBtn);
       micBtn = a;
     }
     if (micHint) {
       micHint.textContent = document.body.classList.contains('miniapp')
-        ? '말로 찾기는 웹앱·설치앱에서 됩니다. 여기서는 아래 칸에 적어 주세요.'
+        ? '말씀 찾기는 웹앱·설치앱에서 됩니다. 여기서는 아래 칸에 적어 주세요.'
         : '아래 칸에 적어도 찾을 수 있어요.';
     }
   } else {
@@ -456,7 +538,7 @@
     recog.onerror = function (e) {
       setListening(false, '');
       if (e && e.error === 'not-allowed') {
-        toast('마이크 사용을 허락해야 말로 찾을 수 있어요. 아래 칸에 적어도 됩니다.');
+        toast('마이크 사용을 허락해야 말씀으로 찾을 수 있어요. 아래 칸에 적어도 됩니다.');
       } else if (e && e.error === 'no-speech') {
         toast('소리가 들리지 않았어요. 다시 한 번 말씀해 주세요.');
       } else {
@@ -674,10 +756,83 @@
     });
   }
 
-  /* ═══════════════ 오늘 내 수첩 ═══════════════ */
+  /* ═══════════════ 일정 수첩 (복지관·병원·약·손주 약속) ═══════════════
+     · 날짜(오늘·내일·모레·매일)와 시간을 고르고 큰 버튼 하나로 넣습니다.
+     · 한 일정당 한 키(localStorage `songilcall.note.<id>`)로 저장해,
+       하나를 고치거나 지워도 다른 일정은 그대로 남습니다. 서버로 보내는 값은 없습니다. */
   var NOTE_PREFIX = 'songilcall.note.';
   var NOTE_READY = 'songilcall.note.ready';
+  var NOTE_MAX = 40;
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
   var notes = [];
+  var editingId = '';
+  var draft = { w: todayKey(), repeat: false, hm: '' };
+
+  var DATE_CHIPS = [
+    { v: 'today', t: '오늘' },
+    { v: 'tomorrow', t: '내일' },
+    { v: 'dayafter', t: '모레' },
+    { v: 'daily', t: '매일' }
+  ];
+  var TIME_CHIPS = [
+    { v: '', t: '시간 없음' },
+    { v: '08:00', t: '아침 8시' },
+    { v: '09:00', t: '아침 9시' },
+    { v: '10:00', t: '오전 10시' },
+    { v: '12:00', t: '점심 12시' },
+    { v: '14:00', t: '오후 2시' },
+    { v: '16:00', t: '오후 4시' },
+    { v: '19:00', t: '저녁 7시' }
+  ];
+
+  function dateKey(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function addDays(n) {
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() + n);
+    return dateKey(d);
+  }
+  function parseKey(k) {
+    var p = String(k || '').split('-');
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], (+p[1]) - 1, +p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function fullDate(k) {
+    var d = parseKey(k);
+    if (!d) return '';
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEK[d.getDay()] + ')';
+  }
+  function dayLabel(k) {
+    var t = todayKey();
+    if (k === t) return '오늘';
+    if (k === addDays(1)) return '내일';
+    if (k === addDays(2)) return '모레';
+    if (k === addDays(-1)) return '어제';
+    return fullDate(k);
+  }
+  function hmLabel(hm) {
+    if (!hm) return '';
+    var p = String(hm).split(':');
+    var h = parseInt(p[0], 10);
+    var m = parseInt(p[1], 10) || 0;
+    if (isNaN(h)) return '';
+    var ap = h < 12 ? '오전' : '오후';
+    var hh = h % 12;
+    if (hh === 0) hh = 12;
+    return ap + ' ' + hh + '시' + (m ? ' ' + m + '분' : '');
+  }
+  function isDone(n, today) {
+    return !!n.d && n.d === (n.w || today);
+  }
+  function describeWhen(n) {
+    return (n.w ? dayLabel(n.w) : '매일') + (n.hm ? ' ' + hmLabel(n.hm) : '');
+  }
+  function byId(id) {
+    return notes.filter(function (n) { return n.id === id; })[0] || null;
+  }
 
   function loadNotes() {
     notes = [];
@@ -692,7 +847,10 @@
           id: k.slice(NOTE_PREFIX.length),
           x: String(o.x || '').slice(0, 40),
           t: Number(o.t) || 0,
-          d: String(o.d || '')
+          d: String(o.d || ''),
+          w: (typeof o.w === 'string' ? o.w : ''),   /* '' = 매일 (예전 수첩 항목도 여기로) */
+          hm: (typeof o.hm === 'string' ? o.hm : ''),
+          k: String(o.k || '')
         });
       }
     } catch (e) {}
@@ -703,38 +861,232 @@
   function saveNote(n) {
     if (!n) return;
     if (!String(n.x || '').trim()) { lsDel(NOTE_PREFIX + n.id); return; }
-    lsSet(NOTE_PREFIX + n.id, JSON.stringify({ x: n.x, t: n.t || Date.now(), d: n.d || '' }));
+    lsSet(NOTE_PREFIX + n.id, JSON.stringify({
+      x: n.x, t: n.t || Date.now(), d: n.d || '', w: n.w || '', hm: n.hm || '', k: n.k || ''
+    }));
   }
 
-  function noteDateLabel() {
-    var d = new Date();
-    var w = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
-    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + w + ')';
+  function sortByTime(list) {
+    return list.sort(function (a, b) {
+      if (a.hm === b.hm) return (a.t || 0) - (b.t || 0);
+      if (!a.hm) return 1;
+      if (!b.hm) return -1;
+      return a.hm < b.hm ? -1 : 1;
+    });
+  }
+
+  function groupNotes() {
+    var today = todayKey();
+    var days = {};
+    var daily = [];
+    var past = [];
+    notes.forEach(function (n) {
+      if (!n.w) { daily.push(n); return; }
+      if (n.w < today) { past.push(n); return; }
+      (days[n.w] = days[n.w] || []).push(n);
+    });
+    var keys = Object.keys(days).sort().slice(0, 6);
+    keys.forEach(function (k) { sortByTime(days[k]); });
+    sortByTime(daily);
+    past.sort(function (a, b) {
+      if (a.w === b.w) return (a.hm || '99') < (b.hm || '99') ? -1 : 1;
+      return a.w < b.w ? 1 : -1;
+    });
+    return { keys: keys, days: days, daily: daily, past: past };
+  }
+
+  function noteRowHtml(n) {
+    var today = todayKey();
+    var done = isDone(n, today);
+    var time = hmLabel(n.hm);
+    return '<div class="note-row' + (done ? ' done' : '') + '" data-nid="' + esc(n.id) + '">' +
+      '<button class="note-toggle" type="button" aria-pressed="' + (done ? 'true' : 'false') + '"' +
+        ' aria-label="' + esc(n.x) + ' — 마침 표시">' +
+        '<span class="note-circle" aria-hidden="true">' + (done ? '✓' : '') + '</span>' +
+        '<span class="note-body">' +
+          (time ? '<span class="note-time">' + esc(time) + '</span>' : '') +
+          '<span class="note-text">' + esc(n.x) + '</span>' +
+        '</span>' +
+      '</button>' +
+      '<button class="note-edit" type="button" data-nedit="' + esc(n.id) + '" aria-label="' + esc(n.x) + ' 고치기">고치기</button>' +
+    '</div>';
   }
 
   function renderNotes() {
     var box = $('#noteList');
     if (!box) return;
     var today = todayKey();
-    if (!notes.length) {
-      box.innerHTML = '<p class="note-empty">아직 적은 것이 없어요.<br>위 칸에 오늘 챙길 것을 적고 <b>넣기</b>를 누르세요.</p>';
-    } else {
-      box.innerHTML = notes.map(function (n) {
-        var done = n.d === today;
-        return '<div class="note-row' + (done ? ' done' : '') + '" data-nid="' + esc(n.id) + '">' +
-          '<button class="note-toggle" type="button" aria-pressed="' + (done ? 'true' : 'false') + '">' +
-            '<span class="note-circle" aria-hidden="true">' + (done ? '✓' : '') + '</span>' +
-            '<span class="note-text">' + esc(n.x) + '</span>' +
-          '</button>' +
-          '<button class="note-del" type="button" data-ndel="' + esc(n.id) + '" aria-label="' + esc(n.x) + ' 지우기">✕</button>' +
-        '</div>';
-      }).join('');
+    var g = groupNotes();
+    var html = '';
+
+    if (!g.keys.length && !g.daily.length && !g.past.length) {
+      html = '<p class="note-empty">아직 적은 일정이 없어요.<br>' +
+        '위에서 <b>날짜</b>와 <b>시간</b>을 고르고 <b>복지관·병원·약 먹기·손주 약속</b>을 눌러 보세요.</p>';
     }
-    var doneCount = notes.filter(function (n) { return n.d === today; }).length;
+
+    g.keys.forEach(function (k) {
+      html += '<div class="sched-day' + (k === today ? ' is-today' : '') + '">' +
+        '<div class="sched-day-head"><b>' + dayLabel(k) + '</b><span>' + fullDate(k) + '</span></div>' +
+        g.days[k].map(noteRowHtml).join('') +
+        '</div>';
+    });
+
+    if (g.daily.length) {
+      html += '<div class="sched-day">' +
+        '<div class="sched-day-head"><b>매일 챙길 것</b><span>날마다 표시가 새로 시작됩니다</span></div>' +
+        g.daily.map(noteRowHtml).join('') +
+        '</div>';
+    }
+
+    if (g.past.length) {
+      html += '<details class="sched-past"><summary>지난 일정 ' + g.past.length + '개 보기</summary>' +
+        g.past.map(function (n) {
+          return '<div class="sched-day"><div class="sched-day-head"><b>' + fullDate(n.w) + '</b></div>' +
+            noteRowHtml(n) + '</div>';
+        }).join('') +
+        '</details>';
+    }
+
+    box.innerHTML = html;
+
+    var todayItems = (g.days[today] || []).concat(g.daily);
+    var doneCount = todayItems.filter(function (n) { return isDone(n, today); }).length;
     var prog = $('#noteProgress');
-    if (prog) prog.textContent = notes.length + '개 중 ' + doneCount + '개 마침';
+    if (prog) prog.textContent = '오늘 일정 ' + todayItems.length + '개 중 ' + doneCount + '개 마침';
     var dateEl = $('#noteDate');
-    if (dateEl) dateEl.textContent = noteDateLabel();
+    if (dateEl) dateEl.textContent = dayLabel(today) + ' · ' + fullDate(today);
+  }
+
+  function paintPicks() {
+    var dh = DATE_CHIPS.map(function (c) {
+      return '<button class="pick" type="button" data-when="' + c.v + '">' + c.t + '</button>';
+    }).join('');
+    var th = TIME_CHIPS.map(function (c) {
+      return '<button class="pick" type="button" data-hm="' + c.v + '">' + c.t + '</button>';
+    }).join('');
+    ['datePick', 'editDatePick'].forEach(function (id) {
+      var el = $('#' + id);
+      if (el) el.innerHTML = dh;
+    });
+    ['timePick', 'editTimePick'].forEach(function (id) {
+      var el = $('#' + id);
+      if (el) el.innerHTML = th;
+    });
+  }
+
+  function syncDraftUI() {
+    var today = todayKey();
+    $$('[data-when]').forEach(function (b) {
+      var v = b.getAttribute('data-when');
+      var on = false;
+      if (v === 'daily') on = draft.repeat;
+      else if (!draft.repeat) {
+        if (v === 'today') on = draft.w === today;
+        else if (v === 'tomorrow') on = draft.w === addDays(1);
+        else if (v === 'dayafter') on = draft.w === addDays(2);
+      }
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('[data-hm]').forEach(function (b) {
+      b.setAttribute('aria-pressed', draft.hm === b.getAttribute('data-hm') ? 'true' : 'false');
+    });
+    var pd = $('#pickDate');
+    if (pd) pd.value = draft.repeat ? '' : draft.w;
+    var pt = $('#pickTime');
+    if (pt) pt.value = draft.hm || '';
+    var sum = $('#draftSum');
+    if (sum) {
+      var when = draft.repeat ? '매일' : dayLabel(draft.w) + ' · ' + fullDate(draft.w);
+      sum.innerHTML = '<b>' + esc(when) + '</b> · ' + esc(draft.hm ? hmLabel(draft.hm) : '시간 없음') +
+        ' — 이대로 아래 버튼을 누르면 들어갑니다.';
+    }
+  }
+
+  function setDraftWhen(v) {
+    if (v === 'daily') {
+      draft.repeat = true;
+    } else {
+      draft.repeat = false;
+      if (v === 'today') draft.w = todayKey();
+      else if (v === 'tomorrow') draft.w = addDays(1);
+      else if (v === 'dayafter') draft.w = addDays(2);
+      else if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) draft.w = v;
+    }
+    syncDraftUI();
+  }
+
+  function createNote(text, kind) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) { toast('무엇인지 먼저 적어 주세요. 예) 경로당 회의'); return null; }
+    if (notes.length >= NOTE_MAX) {
+      toast('수첩은 ' + NOTE_MAX + '개까지 적을 수 있어요. 하나를 지우고 다시 적어 주세요.');
+      return null;
+    }
+    var n = {
+      id: newId('n'), x: t.slice(0, 40), t: Date.now(), d: '',
+      w: draft.repeat ? '' : draft.w, hm: draft.hm || '', k: kind || ''
+    };
+    notes.push(n);
+    saveNote(n);
+    renderNotes();
+    toast('수첩에 넣었어요 · ' + describeWhen(n));
+    return n;
+  }
+
+  function openEditor(id) {
+    var n = id ? byId(id) : null;
+    editingId = n ? n.id : '';
+    if (n) {
+      draft.w = n.w || todayKey();
+      draft.repeat = !n.w;
+      draft.hm = n.hm || '';
+    }
+    var txt = $('#schedText');
+    if (txt) txt.value = n ? n.x : '';
+    var card = $('#schedEdit');
+    if (!card) return;
+    card.hidden = false;
+    var title = $('#schedEditTitle');
+    if (title) title.textContent = n ? '일정 고치기' : '일정 넣기';
+    var del = $('#schedDelete');
+    if (del) {
+      del.hidden = !n;
+      del.removeAttribute('data-confirm');
+      del.textContent = '지우기';
+    }
+    syncDraftUI();
+    if (!n && txt) { try { txt.focus(); } catch (e) {} }
+    if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function closeEditor() {
+    var card = $('#schedEdit');
+    if (card) card.hidden = true;
+    editingId = '';
+    /* 고치기를 닫으면 다음 빠른 등록은 다시 '오늘·시간 없음'에서 시작합니다. */
+    draft.w = todayKey();
+    draft.repeat = false;
+    draft.hm = '';
+    syncDraftUI();
+  }
+
+  function saveEditor() {
+    var txt = $('#schedText');
+    var text = String((txt && txt.value) || '').replace(/\s+/g, ' ').trim();
+    if (!text) { toast('무엇인지 먼저 적어 주세요. 예) 복지관 가는 날'); if (txt) txt.focus(); return; }
+    if (editingId) {
+      var n = byId(editingId);
+      if (!n) { closeEditor(); return; }
+      n.x = text.slice(0, 40);
+      n.w = draft.repeat ? '' : draft.w;
+      n.hm = draft.hm || '';
+      saveNote(n);
+      renderNotes();
+      closeEditor();
+      toast('고쳤어요. ' + describeWhen(n) + ' ' + n.x);
+      return;
+    }
+    if (createNote(text, '')) closeEditor();
   }
 
   function seedNotes() {
@@ -743,47 +1095,95 @@
     var seeds = ['아침 식후 챙기기', '가스불 확인', '물 한 잔'];
     var base = Date.now();
     seeds.forEach(function (text, i) {
-      var n = { id: newId('n'), x: text, t: base + i, d: '' };
-      saveNote(n);
+      saveNote({ id: newId('n'), x: text, t: base + i, d: '', w: '', hm: '' });
     });
     lsSet(NOTE_READY, '1');
     loadNotes();
   }
 
+  /* 수첩 읽어 주기에서만 쓰는 말 (성우 안내 뒤에 이어서 읽습니다) */
+  function noteSummarySpeech() {
+    var g = groupNotes();
+    var today = todayKey();
+    var todayItems = (g.days[today] || []).concat(g.daily);
+    if (!todayItems.length) {
+      if (g.keys.length) {
+        var k0 = g.keys[0];
+        return '오늘은 적어 둔 일정이 없습니다. 다음 일정은 ' + dayLabel(k0) + ' ' +
+          sortByTime(g.days[k0].slice()).map(function (n) {
+            return (n.hm ? hmLabel(n.hm) + ' ' : '') + n.x;
+          }).join(', ') + '입니다.';
+      }
+      return '아직 적어 둔 일정이 없습니다. 위에서 날짜와 시간을 고르고 복지관이나 병원을 눌러 보세요.';
+    }
+    var done = todayItems.filter(function (n) { return isDone(n, today); }).length;
+    var parts = ['오늘 일정은 ' + todayItems.length + '가지이고, 그 가운데 ' + done + '가지를 마치셨습니다.'];
+    todayItems.forEach(function (n) {
+      parts.push((n.hm ? hmLabel(n.hm) + ' ' : '') + n.x + (isDone(n, today) ? ', 마쳤습니다.' : ''));
+    });
+    g.keys.forEach(function (k) {
+      if (k === today) return;
+      parts.push(dayLabel(k) + '에는 ' + g.days[k].map(function (n) {
+        return (n.hm ? hmLabel(n.hm) + ' ' : '') + n.x;
+      }).join(', ') + '이 있습니다.');
+    });
+    return parts.join(' ');
+  }
+
+  /* ── 수첩 조작 ───────────────────────────────────────────────────── */
+  paintPicks();
   loadNotes();
   seedNotes();
   renderNotes();
+  syncDraftUI();
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var w = e.target.closest('[data-when]');
+    if (w) { setDraftWhen(w.getAttribute('data-when')); return; }
+    var h = e.target.closest('[data-hm]');
+    if (h) { draft.hm = h.getAttribute('data-hm'); syncDraftUI(); return; }
+  });
+
+  var pickDate = $('#pickDate');
+  if (pickDate) {
+    pickDate.addEventListener('change', function () {
+      if (pickDate.value) { draft.repeat = false; draft.w = pickDate.value; }
+      syncDraftUI();
+    });
+  }
+  var pickTime = $('#pickTime');
+  if (pickTime) {
+    pickTime.addEventListener('change', function () {
+      draft.hm = pickTime.value || '';
+      syncDraftUI();
+    });
+  }
+
+  var quickRow = $('#quickRow');
+  if (quickRow) {
+    quickRow.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-quick]') : null;
+      if (!b) return;
+      createNote(b.getAttribute('data-quick'), b.getAttribute('data-kind') || '');
+    });
+  }
 
   var noteList = $('#noteList');
   if (noteList) {
     noteList.addEventListener('click', function (e) {
-      var del = e.target.closest ? e.target.closest('[data-ndel]') : null;
-      if (del) {
-        var id = del.getAttribute('data-ndel');
-        if (del.getAttribute('data-confirm') !== '1') {
-          del.setAttribute('data-confirm', '1');
-          del.textContent = '한 번 더';
-          clearTimeout(del._t);
-          del._t = setTimeout(function () {
-            del.removeAttribute('data-confirm');
-            del.textContent = '✕';
-          }, 4000);
-          return;
-        }
-        lsDel(NOTE_PREFIX + id);
-        notes = notes.filter(function (n) { return n.id !== id; });
-        renderNotes();
-        toast('지웠어요.');
-        return;
-      }
-      var toggle = e.target.closest ? e.target.closest('.note-toggle') : null;
-      if (!toggle) return;
-      var row = toggle.parentNode;
-      var nid = row.getAttribute('data-nid');
-      var n = notes.filter(function (x) { return x.id === nid; })[0];
+      if (!e.target.closest) return;
+      var ed = e.target.closest('[data-nedit]');
+      if (ed) { openEditor(ed.getAttribute('data-nedit')); return; }
+      var tg = e.target.closest('.note-toggle');
+      if (!tg) return;
+      var row = tg.parentNode;
+      var nid = row ? row.getAttribute('data-nid') : '';
+      var n = byId(nid);
       if (!n) return;
       var today = todayKey();
-      n.d = (n.d === today) ? '' : today;
+      var mark = n.w || today;
+      n.d = (n.d === mark) ? '' : mark;
       saveNote(n);
       renderNotes();
     });
@@ -793,14 +1193,8 @@
   function addNote() {
     if (!noteInput) return;
     var text = String(noteInput.value || '').replace(/\s+/g, ' ').trim();
-    if (!text) { toast('적을 것을 먼저 써 주세요. 예) 가스불 확인'); noteInput.focus(); return; }
-    if (notes.length >= 20) { toast('수첩은 20개까지 적을 수 있어요. 하나를 지우고 다시 적어 주세요.'); return; }
-    var n = { id: newId('n'), x: text, t: Date.now(), d: '' };
-    notes.push(n);
-    saveNote(n);
-    noteInput.value = '';
-    renderNotes();
-    noteInput.focus();
+    if (!text) { toast('적을 것을 먼저 써 주세요. 예) 경로당 회의'); noteInput.focus(); return; }
+    if (createNote(text, '')) { noteInput.value = ''; noteInput.focus(); }
   }
   var noteAddBtn = $('#noteAdd');
   if (noteAddBtn) noteAddBtn.addEventListener('click', addNote);
@@ -810,14 +1204,42 @@
     });
   }
 
+  var schedSave = $('#schedSave');
+  if (schedSave) schedSave.addEventListener('click', saveEditor);
+  var schedClose = $('#schedEditClose');
+  if (schedClose) schedClose.addEventListener('click', closeEditor);
+  if ($('#schedText')) {
+    $('#schedText').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); saveEditor(); }
+    });
+  }
+  var schedDelete = $('#schedDelete');
+  if (schedDelete) {
+    schedDelete.addEventListener('click', function () {
+      if (!editingId) return;
+      if (schedDelete.getAttribute('data-confirm') !== '1') {
+        schedDelete.setAttribute('data-confirm', '1');
+        schedDelete.textContent = '한 번 더 누르면 지워요';
+        setTimeout(function () {
+          schedDelete.removeAttribute('data-confirm');
+          schedDelete.textContent = '지우기';
+        }, 4000);
+        return;
+      }
+      lsDel(NOTE_PREFIX + editingId);
+      notes = notes.filter(function (n) { return n.id !== editingId; });
+      renderNotes();
+      closeEditor();
+      schedDelete.removeAttribute('data-confirm');
+      schedDelete.textContent = '지우기';
+      toast('지웠어요.');
+    });
+  }
+
   var noteSpeak = $('#noteSpeak');
   if (noteSpeak) {
     noteSpeak.addEventListener('click', function () {
-      if (speaking) { stopSpeak(); return; }
-      var prev = currentTab;
-      currentTab = 'note';
-      speak(speechForScreen());
-      currentTab = prev;
+      readScreen('note', noteSummarySpeech());
     });
   }
 
@@ -828,7 +1250,7 @@
       y: '돌 하나를 던져 새 두 마리를 잡는다는 뜻으로, 한 가지 일로 두 가지 이득을 봅니다.' },
     { k: '사자성어', q: '‘새옹지마(塞翁之馬)’의 뜻은 무엇일까요?',
       o: ['나쁜 일이 좋은 일이 되기도 하고, 좋은 일이 나쁜 일이 되기도 한다', '말이 아주 빨리 달린다', '약속을 꼭 지킨다', '돈을 아껴 쓴다'], a: 0,
-      y: '변방 노인의 말 이야기에서 나온 말로, 좋고 나쁨은 쉽게 단정할 수 없다는 뜻입니다.' },
+      y: '변방 노인의 일화에서 나온 이야기로, 좋고 나쁨은 쉽게 단정할 수 없다는 뜻입니다.' },
     { k: '사자성어', q: '‘고진감래(苦盡甘來)’의 뜻은 무엇일까요?',
       o: ['힘든 일이 끝나면 좋은 날이 온다', '처음부터 끝까지 즐겁다', '맛있는 것을 나누어 먹는다', '가는 길이 멀다'], a: 0,
       y: '쓴 것이 다하면 단 것이 온다는 뜻으로, 고생 끝에 즐거움이 온다는 말입니다.' },
@@ -1063,7 +1485,8 @@
         var parts = [res.levelLabel.replace(/[^\w가-힣 ]/g, ''), res.headline];
         (res.rules || []).slice(0, 4).forEach(function (r) { parts.push(r.title + '.'); });
         parts.push('규칙에 걸리지 않았다고 안전한 것은 아닙니다. 돈이나 개인정보가 오가는 일이면 112, 1332, 118로 직접 확인하세요.');
-        speak(parts.join(' '));
+        /* 고위험이면 경고 성우 음성, 아니면 기본 안내 음성을 먼저 들려 줍니다. */
+        readScreen(res.level === 'high' ? 'scam_warn' : 'scam_info', parts.join(' '));
       });
     }
     $$('[data-stop]', scamResult).forEach(function (b) {

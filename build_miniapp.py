@@ -17,11 +17,11 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = (HERE.parent / "naebiseo-miniapp").resolve()
 
-TITLE_WEB = "<title>손길콜 AI — 말로 찾는 생활 안내 · 사기 감별</title>"
+TITLE_WEB = "<title>손길콜 AI — 말씀으로 찾는 생활 안내 · 사기 감별</title>"
 TITLE_MINI = "<title>손길콜 AI · 생활안내 + 사기감별</title>"
 
 SEGBAR = """<nav class="segbar" role="tablist" aria-label="구역 고르기">
-  <button id="tab-home" type="button" role="tab" aria-selected="true" aria-controls="panel-home">말로 찾기</button>
+  <button id="tab-home" type="button" role="tab" aria-selected="true" aria-controls="panel-home">말씀 찾기</button>
   <button id="tab-info" type="button" role="tab" aria-selected="false" aria-controls="panel-info">생활정보</button>
   <button id="tab-note" type="button" role="tab" aria-selected="false" aria-controls="panel-note">수첩</button>
   <button id="tab-scam" type="button" role="tab" aria-selected="false" aria-controls="panel-scam">사기 감별</button>
@@ -45,7 +45,7 @@ LEGAL = """
           공공기관의 공식 앱이나 신고·민원 접수 창구가 아닙니다. 긴급한 신고는 112(경찰)·119(소방·구조)를 직접 이용해 주세요.
         </p>
         <p class="small">
-          전화번호·누리집 주소·절차는 2026년 12월 13일 확인한 내용이며, 기관·업체 사정으로 바뀔 수 있습니다.
+          전화번호·누리집 주소·절차는 2026년 12월 14일 확인한 내용이며, 기관·업체 사정으로 바뀔 수 있습니다.
           제작자는 안내를 따르거나 따르지 않아 생긴 손해에 대해 책임을 지지 않습니다(고의·중대한 과실은 제외).
           이용자가 직접 넣은 가족 전화번호와 수첩 내용의 정확성은 이용자가 확인합니다.
           앱의 화면·문구·규칙 데이터의 저작권은 제작자에게 있으며 무단 복제·변형·재배포를 금합니다.
@@ -59,13 +59,13 @@ LEGAL = """
           접근하지 않으며, 광고 식별자나 분석 도구를 쓰지 않습니다. 제작자가 운영하는 서버가 없고 입력한 내용을 제작자에게 보내지 않습니다.
         </p>
         <p class="small">
-          <b>기기에만 남는 것</b>: 글자 크게 설정, 가족 전화번호(이용자가 직접 적은 이름·번호), 수첩에 적은 내용과 체크한 날짜, 퀴즈 점수.
+          <b>기기에만 남는 것</b>: 글자 크게 설정, 가족 전화번호(이용자가 직접 적은 이름·번호), 일정 수첩에 적은 글·날짜·시간과 마침 표시한 날짜, 퀴즈 점수.
           모두 이 화면에서 직접 지울 수 있습니다. 사기 감별에 붙여넣은 글과 검색어는 저장하지 않으며 화면을 닫으면 사라집니다.
         </p>
         <p class="small">
-          <b>말로 찾기</b>: 앱은 음성을 녹음·보관하지 않습니다. 휴대폰 브라우저·운영체제가 제공하는 음성 인식 기능을 쓰며, 그 과정은 그 회사의
-          약관을 따릅니다. 이 화면(미니앱)에서는 마이크를 쓰지 않고, 말로 찾기는 웹앱·설치앱에서 동작합니다.
-          <b>읽어 주기</b>는 기기의 음성 합성 기능을 쓰고 문구는 기기 안에서 만들어집니다.
+          <b>말씀 찾기</b>: 앱은 음성을 녹음·보관하지 않습니다. 휴대폰 브라우저·운영체제가 제공하는 음성 인식 기능을 쓰며, 그 과정은 그 회사의
+          약관을 따릅니다. 이 화면(미니앱)에서는 마이크를 쓰지 않고, 말씀 찾기는 웹앱·설치앱에서 동작합니다.
+          <b>읽어 주기</b>는 앱에 들어 있는 성우 음성 파일과 기기의 음성 합성 기능을 씁니다. 적은 내용을 밖으로 보내지 않습니다.
         </p>
         <p class="small">
           <b>외부 링크</b>: 정부24·코레일 같은 공식 누리집으로 이동하는 링크는 그 누리집의 방침이 적용됩니다.
@@ -73,7 +73,7 @@ LEGAL = """
           문의: 이기복 · 010-3338-9730 · kiboklee.github.io
         </p>
       </details>
-      <p class="tiny" style="margin-top:.6rem">시행일 2026년 12월 13일 · © 2026 이기복 · 손길콜 AI</p>
+      <p class="tiny" style="margin-top:.6rem">시행일 2026년 12월 14일 · © 2026 이기복 · 손길콜 AI</p>
     </div>
 """
 
