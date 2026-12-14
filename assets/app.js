@@ -925,8 +925,10 @@
     }
 
     g.keys.forEach(function (k) {
+      var lb = dayLabel(k);
+      var shortName = (lb === '오늘' || lb === '내일' || lb === '모레' || lb === '어제');
       html += '<div class="sched-day' + (k === today ? ' is-today' : '') + '">' +
-        '<div class="sched-day-head"><b>' + dayLabel(k) + '</b><span>' + fullDate(k) + '</span></div>' +
+        '<div class="sched-day-head"><b>' + lb + '</b><span>' + (shortName ? fullDate(k) : '일정') + '</span></div>' +
         g.days[k].map(noteRowHtml).join('') +
         '</div>';
     });
@@ -996,7 +998,9 @@
     if (pt) pt.value = draft.hm || '';
     var sum = $('#draftSum');
     if (sum) {
-      var when = draft.repeat ? '매일' : dayLabel(draft.w) + ' · ' + fullDate(draft.w);
+      var lb2 = dayLabel(draft.w);
+      var short2 = (lb2 === '오늘' || lb2 === '내일' || lb2 === '모레' || lb2 === '어제');
+      var when = draft.repeat ? '매일' : (short2 ? lb2 + ' · ' + fullDate(draft.w) : lb2);
       sum.innerHTML = '<b>' + esc(when) + '</b> · ' + esc(draft.hm ? hmLabel(draft.hm) : '시간 없음') +
         ' — 이대로 아래 버튼을 누르면 들어갑니다.';
     }
@@ -1203,6 +1207,9 @@
       if (e.key === 'Enter') { e.preventDefault(); addNote(); }
     });
   }
+
+  var schedNew = $('#schedNew');
+  if (schedNew) schedNew.addEventListener('click', function () { openEditor(''); });
 
   var schedSave = $('#schedSave');
   if (schedSave) schedSave.addEventListener('click', saveEditor);

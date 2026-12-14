@@ -487,6 +487,7 @@ html[data-fs="3"] .segbar button { font-size: .64rem; }
   background: var(--brand-soft); border-radius: 10px; padding: .45rem .65rem; line-height: 1.45;
 }
 .draft-sum b { font-weight: 900; }
+.sched-more { margin-top: .5rem; }
 .sched-list { display: grid; gap: .9rem; margin-top: .9rem; }
 .sched-day-head {
   display: flex; align-items: baseline; gap: .45rem; flex-wrap: wrap;
@@ -527,6 +528,7 @@ html[data-fs="3"] .segbar button { font-size: .64rem; }
 .sched-edit input[type="text"]:focus { outline: 3px solid rgba(14, 92, 63, .2); border-color: var(--brand); }
 .sched-edit .action-row { margin-top: .8rem; }
 #schedDelete[data-confirm="1"] { background: var(--danger); color: #fff; border-color: var(--danger); }
+#schedDelete[hidden] { display: none; }
 
 /* ── 큰 글씨 두뇌 퍼즐 ──────────────────────────────────────────── */
 .quiz-card { border: 2px solid #DCE7DF; }
