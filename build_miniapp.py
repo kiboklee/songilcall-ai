@@ -70,7 +70,7 @@ LEGAL = """
         <p class="small">
           <b>외부 링크</b>: 정부24·코레일 같은 공식 누리집으로 이동하는 링크는 그 누리집의 방침이 적용됩니다.
           앱은 개인정보를 제3자에게 제공·위탁하지 않으며, 만 14세 미만 아동의 개인정보를 수집하지 않습니다.
-          문의: 이기복 · 010-3338-9730 · kiboklee.github.io
+          문의: 이기복 · leki975988@gmail.com · kiboklee.github.io
         </p>
       </details>
       <p class="tiny" style="margin-top:.6rem">시행일 2026년 12월 14일 · © 2026 이기복 · 손길콜 AI</p>
