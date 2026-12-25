@@ -132,6 +132,7 @@ main { max-width: 44rem; margin: 0 auto; padding: 0 1rem 1.4rem; }
   50% { box-shadow: 0 0 0 .85rem rgba(194, 65, 12, .10); }
 }
 .mic-hint { margin: .2rem 0 .7rem; font-size: .78rem; color: var(--muted); min-height: 1.3em; }
+.hero p.mic-note { margin: -.45rem 0 .8rem; font-size: .76rem; color: var(--muted); line-height: 1.5; }
 
 .search-row { display: flex; gap: .5rem; }
 .search-row input {

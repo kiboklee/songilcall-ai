@@ -1,5 +1,5 @@
 /* 손길콜 AI — 오프라인에서도 열리게 하는 캐시 (서버 없이 기기에서만 동작) */
-const VERSION = 'songilcall-v1.2.0';
+const VERSION = 'songilcall-v1.2.1';
 const ASSETS = [
   './',
   './index.html',

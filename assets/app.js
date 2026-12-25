@@ -1479,6 +1479,7 @@
       '<div class="action-row">' +
         '<a class="btn btn-danger" href="tel:112">📞 112 경찰</a>' +
         '<a class="btn btn-quiet" href="tel:1332">1332 금융감독원</a>' +
+        '<a class="btn btn-quiet" href="tel:1394">1394 통합대응단</a>' +
         '<a class="btn btn-quiet" href="tel:118">118 KISA</a>' +
       '</div>' +
       '<div class="speak-row">' +
@@ -1491,7 +1492,7 @@
       sv.addEventListener('click', function () {
         var parts = [res.levelLabel.replace(/[^\w가-힣 ]/g, ''), res.headline];
         (res.rules || []).slice(0, 4).forEach(function (r) { parts.push(r.title + '.'); });
-        parts.push('규칙에 걸리지 않았다고 안전한 것은 아닙니다. 돈이나 개인정보가 오가는 일이면 112, 1332, 118로 직접 확인하세요.');
+        parts.push('규칙에 걸리지 않았다고 안전한 것은 아닙니다. 돈이나 개인정보가 오가는 일이면 112, 1332, 1394, 118로 직접 확인하세요.');
         /* 고위험이면 경고 성우 음성, 아니면 기본 안내 음성을 먼저 들려 줍니다. */
         readScreen(res.level === 'high' ? 'scam_warn' : 'scam_info', parts.join(' '));
       });
